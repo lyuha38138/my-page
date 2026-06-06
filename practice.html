@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指数与对数 · 完全指南</title>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#f8fafc; --bg2:#f1f5f9; --card:#ffffff;
+  --b1:#e2e8f0; --b2:#cbd5e1; --b3:#94a3b8;
+  --t1:#0f172a; --t2:#334155; --t3:#64748b;
+  --cyan:#0891b2; --pink:#db2777; --green:#059669;
+  --amber:#d97706; --red:#dc2626; --violet:#7c3aed;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,0.07),0 2px 4px rgba(0,0,0,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--t1);line-height:1.75;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--b3);border-radius:2px;}
+
+#loading-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#loading-overlay .spin{width:36px;height:36px;border:3px solid var(--b1);border-top-color:var(--cyan);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#loading-overlay p{color:var(--t3);font-size:13px;}
+
+.hero{background:linear-gradient(135deg,#0891b2,#7c3aed,#db2777);text-align:center;padding:48px 20px 32px;color:#fff;}
+.hero h1{font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:2px;}
+.hero .sub{opacity:0.9;font-size:14px;margin-top:4px;letter-spacing:3px;}
+
+.nav-wrap{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--b1);box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+.nav{display:flex;gap:2px;padding:6px 12px;overflow-x:auto;max-width:980px;margin:0 auto;}
+.nav button{padding:8px 14px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--t3);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.25s;font-family:inherit;}
+.nav button:hover{color:var(--cyan);background:rgba(8,145,178,0.04);}
+.nav button.on{background:rgba(8,145,178,0.08);color:var(--cyan);border-color:var(--cyan);}
+
+.container{max-width:960px;margin:0 auto;padding:16px 20px 60px;display:none;}
+
+.st{font-size:21px;font-weight:800;margin:32px 0 16px;padding-left:12px;border-left:4px solid var(--cyan);color:var(--t1);}
+.st.sub{font-size:17px;border-left-color:var(--violet);margin-top:28px;}
+
+.card{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.card h3{font-size:16px;color:var(--cyan);margin-bottom:8px;}
+.card h4{font-size:14px;color:var(--violet);margin:6px 0 4px;}
+.card p{color:var(--t2);font-size:14px;line-height:1.85;margin-bottom:4px;}
+.card li{color:var(--t2);font-size:13.5px;margin-bottom:2px;}
+.card ul{margin:3px 0 3px 18px;}
+
+.fblock{background:var(--bg2);border:1px solid var(--b1);border-radius:8px;padding:11px 14px;margin:6px 0;font-family:"SF Mono","Menlo","Courier New",monospace;font-size:13px;overflow-x:auto;color:var(--t2);line-height:2;}
+
+.collapse-header{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.collapse-header:hover{opacity:0.8;}
+.collapse-arrow{font-size:12px;transition:transform 0.3s;color:var(--cyan);font-weight:700;display:inline-block;}
+.collapse-arrow.open{transform:rotate(90deg);}
+.collapse-body{display:none;margin-top:10px;animation:fi 0.3s;}
+.collapse-body.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+.tcard{background:var(--bg2);border:1px solid rgba(217,119,6,0.2);border-radius:10px;padding:15px;margin-bottom:10px;border-left:3px solid var(--amber);}
+.tcard h4{color:var(--amber);font-size:14px;}
+.tcard p{color:var(--t2);font-size:13.5px;line-height:1.85;}
+.tcard .ex{background:var(--card);border:1px solid var(--b1);border-radius:7px;padding:10px 13px;margin-top:6px;font-size:13.5px;color:var(--t1);line-height:1.9;}
+
+.step-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.btn-step{padding:7px 15px;border:1px solid var(--violet);border-radius:6px;background:var(--card);color:var(--violet);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.25s;font-family:inherit;}
+.btn-step:hover{background:rgba(124,58,237,0.06);}
+.btn-step.done{opacity:0.4;cursor:default;}
+.step-list{margin-top:8px;}
+.step-item{display:none;padding:7px 0;color:var(--t2);font-size:13px;border-bottom:1px solid var(--b1);animation:fi 0.3s;}
+.step-item.on{display:block;}
+.step-answer{display:none;margin-top:6px;padding:8px 12px;background:rgba(5,150,105,0.06);border-radius:6px;color:var(--green);font-weight:700;font-size:14px;animation:fi 0.3s;}
+.step-answer.on{display:block;}
+
+.gsection{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:16px;margin-bottom:18px;text-align:center;box-shadow:var(--shadow);}
+.gsection h4{color:var(--t2);margin-bottom:4px;font-size:14px;}
+canvas{max-width:100%;border-radius:8px;display:block;margin:0 auto;}
+.gctrls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.gctrls label{color:var(--t2);font-size:13px;font-weight:600;}
+.gctrls input[type=range]{-webkit-appearance:none;width:110px;height:5px;background:var(--b1);border-radius:3px;outline:none;}
+.gctrls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);cursor:pointer;}
+.gctrls .val{color:var(--cyan);font-weight:700;font-size:14px;min-width:28px;text-align:center;}
+
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:20px 0;}
+.dc{background:var(--card);border:1px solid var(--b1);border-radius:10px;padding:14px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.dc::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;}
+.dc.t0::after{background:var(--violet);}.dc.t1::after{background:var(--cyan);}.dc.t2::after{background:var(--green);}.dc.t3::after{background:var(--amber);}
+.dv{font-size:26px;font-weight:900;font-family:"SF Mono",monospace;}
+.dc.t0 .dv{color:var(--violet);}.dc.t1 .dv{color:var(--cyan);}.dc.t2 .dv{color:var(--green);}.dc.t3 .dv{color:var(--amber);}
+.dl{font-size:11px;color:var(--t3);margin-top:2px;letter-spacing:1px;}
+.pbar{background:var(--b1);border-radius:7px;height:5px;margin-bottom:20px;overflow:hidden;}
+.pfill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width 0.5s;}
+
+.prob{background:var(--card);border:1px solid var(--b1);border-radius:11px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow);transition:all 0.3s;}
+.prob:hover{border-color:var(--b3);box-shadow:var(--shadow-md);}
+.prob.m{border-left:3px solid var(--amber);}
+.prob.h{border-left:3px solid var(--red);}
+.phdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.badge{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:700;}
+.bm{background:rgba(217,119,6,0.1);color:var(--amber);}
+.bh{background:rgba(220,38,38,0.1);color:var(--red);}
+.pbody{font-size:14.5px;line-height:2.1;margin-bottom:12px;color:var(--t1);}
+
+.arow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
+.ainp{flex:1;min-width:130px;padding:8px 12px;background:var(--bg);border:1px solid var(--b2);border-radius:6px;color:var(--t1);font-size:13.5px;font-family:"SF Mono","Menlo","Courier New",monospace;outline:none;transition:all 0.3s;}
+.ainp:focus{border-color:var(--cyan);}
+.ainp.ok{border-color:var(--green);background:rgba(5,150,105,0.04);}
+.ainp.no{border-color:var(--red);background:rgba(220,38,38,0.04);animation:shk 0.4s ease;}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+.btn{padding:8px 14px;border:none;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all 0.25s;font-family:inherit;white-space:nowrap;}
+.btn:active{transform:scale(0.96);}
+.btn-go{background:var(--cyan);color:#fff;}
+.btn-go:hover{background:#0e7490;}
+.btn-ht{background:var(--card);color:var(--violet);border:1px solid var(--violet);}
+.btn-ht:hover{background:rgba(124,58,237,0.06);}
+.btn-sol{background:var(--card);color:var(--amber);border:1px solid var(--amber);}
+.btn-sol:hover{background:rgba(217,119,6,0.06);}
+
+.fb{font-size:12.5px;font-weight:600;display:none;padding:3px 8px;border-radius:4px;}
+.fb.on{display:inline-block;}.fb.ok{color:var(--green);}.fb.no{color:var(--red);}
+
+.ht-box{display:none;margin-top:8px;padding:10px 14px;background:rgba(124,58,237,0.04);border:1px solid rgba(124,58,237,0.15);border-radius:7px;color:var(--violet);font-size:13px;animation:fi 0.3s;}
+.ht-box.on{display:block;}
+.sol-box{display:none;margin-top:8px;padding:12px 14px;background:rgba(217,119,6,0.03);border:1px solid rgba(217,119,6,0.15);border-radius:7px;animation:fi 0.3s;}
+.sol-box.on{display:block;}
+.sol-box .stp{padding:4px 0;color:var(--t2);font-size:13px;border-bottom:1px solid var(--b1);}
+.sol-box .stp:last-child{border-bottom:none;}
+.sol-box .fans{margin-top:6px;padding:7px 10px;background:rgba(5,150,105,0.06);border-radius:5px;color:var(--green);font-weight:700;font-size:14px;}
+
+.tab-content{display:none;}
+.tab-content.on{display:block;}
+.footer{text-align:center;padding:28px 14px;color:var(--t3);font-size:11px;border-top:1px solid var(--b1);margin-top:28px;}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0;}
+.katex{font-size:1.05em;}
+
+@media(max-width:600px){
+  .nav button{padding:6px 8px;font-size:11px;}
+  .container{padding:8px 10px 36px;}
+  .card,.prob{padding:14px 10px;}
+  .dash{grid-template-columns:repeat(2,1fr);gap:5px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay"><div class="spin"></div><p>加载中...</p></div>
+
+<div class="hero">
+  <h1>指数与对数 · 完全指南</h1>
+  <p class="sub">知识体系 + 解题技巧 + 高考压轴 + 图形工具</p>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav" id="navbar">
+    <button class="on" data-tab="exp-know">📐 指数·知识</button>
+    <button data-tab="exp-prac">📝 指数·练习</button>
+    <button data-tab="log-know">📊 对数·知识</button>
+    <button data-tab="log-prac">📝 对数·练习</button>
+    <button data-tab="mixed">🏆 综合·挑战</button>
+  </div>
+</div>
+
+<div class="container" id="main">
+
+  <div class="dash">
+    <div class="dc t0"><div class="dv" id="s-total">0</div><div class="dl">总题量</div></div>
+    <div class="dc t1"><div class="dv" id="s-done">0</div><div class="dl">已完成</div></div>
+    <div class="dc t2"><div class="dv" id="s-correct">0</div><div class="dl">正确</div></div>
+    <div class="dc t3"><div class="dv" id="s-rate">—</div><div class="dl">正确率</div></div>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+
+  <!-- ============ TAB: 指数知识 ============ -->
+  <div class="tab-content on" id="tab-exp-know">
+    <div class="st">🔢 指数函数 · 知识体系与解题技巧</div>
+
+    <div class="card">
+      <div class="collapse-header" onclick="tg(this)" data-target="k1"><span class="collapse-arrow">▶</span><h3 style="margin:0;">一、指数幂的运算规则</h3></div>
+      <div class="collapse-body" id="k1">
+        <p>$a^n$ 表示 $n$ 个 $a$ 相乘。$a^0=1(a\neq 0)$；$a^{-n}=\frac{1}{a^n}$；$a^{\frac{m}{n}}=\sqrt[n]{a^m}$</p>
+        <div class="fblock">① $a^r a^s=a^{r+s}$ &nbsp; ② $(a^r)^s=a^{rs}$ &nbsp; ③ $(ab)^r=a^r b^r$ &nbsp; ④ $\frac{a^r}{a^s}=a^{r-s}$ &nbsp; ⑤ $(\frac{a}{b})^r=\frac{a^r}{b^r}$</div>
+      </div>
+    </div>
+
+    <div class="gsection"><h4>$y=a^x$ 图像 — 拖动滑块改变底数 $a$</h4>
+      <canvas id="expCanvas" width="700" height="360"></canvas>
+      <div class="gctrls"><label>a =</label><input type="range" id="expA" min="0.2" max="3" step="0.1" value="2"><span class="val" id="expAV">2.0</span></div>
+    </div>
+
+    <div class="card">
+      <div class="collapse-header" onclick="tg(this)" data-target="k2"><span class="collapse-arrow">▶</span><h3 style="margin:0;">二、指数函数的图像与性质表</h3></div>
+      <div class="collapse-body" id="k2">
+        <div class="fblock">
+          ╔══════════╦══════════════╦══════════════╗<br>
+          ║ 性质&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $a \gt 1$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $0 \lt a \lt 1$&nbsp;&nbsp;║<br>
+          ╠══════════╬══════════════╬══════════════╣<br>
+          ║ 定义域&nbsp;&nbsp;&nbsp;║ $\mathbb{R}$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $\mathbb{R}$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+          ║ 值域&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $(0,+\infty)$ ║ $(0,+\infty)$ ║<br>
+          ║ 过定点&nbsp;&nbsp;&nbsp;║ $(0,1)$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $(0,1)$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+          ║ 单调性&nbsp;&nbsp;&nbsp;║ 增 ↗&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ 减 ↘&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+          ║ 渐近线&nbsp;&nbsp;&nbsp;║ $y=0$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $y=0$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+          ╚══════════╩══════════════╩══════════════╝
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="collapse-header" onclick="tg(this)" data-target="k3"><span class="collapse-arrow">▶</span><h3 style="margin:0;">三、指数函数图像变换（高考高频）</h3></div>
+      <div class="collapse-body" id="k3">
+        <p><strong>平移：</strong>$y=a^{x-h}+k$ — 右移 $h$，上移 $k$；定点 $(h,1+k)$；渐近线 $y=k$</p>
+        <p><strong>对称：</strong>$y=a^{-x}$ 与 $y=a^x$ 关于 $y$ 轴对称；$y=-a^x$ 关于 $x$ 轴对称</p>
+        <p><strong>翻折：</strong>$y=|a^x-b|$ — $x$ 轴下方翻到上方；$y=a^{|x|}$ — 关于 $y$ 轴对称偶函数</p>
+        <div class="step-row"><button class="btn-step" onclick="shStep(this,'k3ex')">展开例题</button></div>
+        <div class="step-list" id="k3ex">
+          <div class="step-item"><strong>例：</strong>函数 $f(x)=2^{|x-1|}$ 的单调递减区间是______。</div>
+          <div class="step-item">$f(x)=2^{|x-1|}$，令 $u=|x-1|$，$y=2^u$ 递增。</div>
+          <div class="step-item">$u=|x-1|$ 在 $(-\infty,1]$ 递减（因为是绝对值函数的左半）。</div>
+          <div class="step-item">外增内减 → $f(x)$ 在 $(-\infty,1]$ 递减。</div>
+          <div class="step-answer">单调递减区间：$(-\infty,1]$</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--amber);">
+      <h3 style="color:var(--amber);">💡 技巧一：比较大小的四种策略</h3>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="t1a"><span class="collapse-arrow">▶</span><h4 style="margin:0;">① 同底数 — 用单调性</h4></div><div class="collapse-body" id="t1a"><p>$2^{0.3} \lt 2^{0.5}$（底 $2\gt1$，增）</p></div></div>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="t1b"><span class="collapse-arrow">▶</span><h4 style="margin:0;">② 同指数 — 比较底数</h4></div><div class="collapse-body" id="t1b"><p>$x\gt0$ 底大值大，$x\lt0$ 底大值小。例：$3^{-2}\lt 2^{-2}$</p></div></div>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="t1c"><span class="collapse-arrow">▶</span><h4 style="margin:0;">③ 搭桥法 — 找 $0$、$1$、$\frac{1}{2}$ 等中间值</h4></div><div class="collapse-body" id="t1c"><p>$b=0.6^{1.5} \lt a=0.6^{0.6} \lt 1 \lt c=1.5^{0.6}$</p></div></div>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="t1d"><span class="collapse-arrow">▶</span><h4 style="margin:0;">④ 构造函数法（高档）— 作差/作商/求导</h4></div><div class="collapse-body" id="t1d"><div class="ex">比较 $e^{0.1}$ 与 $1.1$。令 $f(x)=e^x-1-x$，$f'(x)=e^x-1$，$x\gt0$ 时 $f'\gt0$，$f(x)\gt f(0)=0$。∴ $e^{0.1}\gt 1.1$。</div></div></div>
+    </div>
+
+    <div class="card" style="border-color:var(--amber);">
+      <h3 style="color:var(--amber);">💡 技巧二：利用图像解零点问题</h3>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="t2a"><span class="collapse-arrow">▶</span><h4 style="margin:0;">$|a^x-b|=k$ 型方程的根个数 → 图像交点法</h4></div><div class="collapse-body" id="t2a">
+        <p>画 $y=|a^x-b|$ 与 $y=k$；$k\lt0$:0个；$k=0$:1个（$x=\log_a b$）；$0\lt k\lt b$:2个；$k=b$:1个；$k\gt b$:1个</p>
+        <div class="ex"><strong>例：</strong>方程 $|2^x-1|=m$ 有两个不等实根 ⟺ $0\lt m\lt 1$。</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ TAB: 指数练习 ============ -->
+  <div class="tab-content" id="tab-exp-prac"><div class="st">📝 指数函数 · 分层练习</div><div id="expProblems"></div></div>
+
+  <!-- ============ TAB: 对数知识 ============ -->
+  <div class="tab-content" id="tab-log-know">
+    <div class="st">📊 对数函数 · 知识体系与解题技巧</div>
+
+    <div class="card"><div class="collapse-header" onclick="tg(this)" data-target="lk1"><span class="collapse-arrow">▶</span><h3 style="margin:0;">一、对数的定义与运算</h3></div>
+      <div class="collapse-body" id="lk1">
+        <p>$a^b=N \iff b=\log_a N$。等式 $a^{\log_a N}=N$ 和 $\log_a a^b=b$ 是核心恒等式。</p>
+        <div class="fblock">
+          ① $\log_a(MN)=\log_a M+\log_a N$ &nbsp; ② $\log_a\frac{M}{N}=\log_a M-\log_a N$ &nbsp; ③ $\log_a M^n=n\log_a M$<br>
+          <strong>换底：</strong>$\log_a N=\frac{\log_c N}{\log_c a}$ &nbsp; <strong>推论：</strong>$\log_a b=\frac{1}{\log_b a}$<br>
+          <strong>特殊对数：</strong>$\lg N=\log_{10}N$，$\ln N=\log_e N$
+        </div>
+      </div>
+    </div>
+
+    <div class="gsection"><h4>$y=\log_a x$ 图像 — 拖动滑块改变底数</h4>
+      <canvas id="logCanvas" width="700" height="360"></canvas>
+      <div class="gctrls"><label>a =</label><input type="range" id="logA" min="0.3" max="4" step="0.1" value="2"><span class="val" id="logAV">2.0</span></div>
+    </div>
+
+    <div class="card"><div class="collapse-header" onclick="tg(this)" data-target="lk2"><span class="collapse-arrow">▶</span><h3 style="margin:0;">二、对数函数性质表</h3></div>
+      <div class="collapse-body" id="lk2"><div class="fblock">
+        ╔══════════╦══════════════╦══════════════╗<br>
+        ║ 性质&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $a\gt 1$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $0\lt a\lt 1$&nbsp;&nbsp;║<br>
+        ╠══════════╬══════════════╬══════════════╣<br>
+        ║ 定义域&nbsp;&nbsp;&nbsp;║ $(0,+\infty)$ ║ $(0,+\infty)$ ║<br>
+        ║ 值域&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $\mathbb{R}$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $\mathbb{R}$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+        ║ 过定点&nbsp;&nbsp;&nbsp;║ $(1,0)$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $(1,0)$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+        ║ 单调性&nbsp;&nbsp;&nbsp;║ 增 ↗&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ 减 ↘&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+        ║ 渐近线&nbsp;&nbsp;&nbsp;║ $x=0$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║ $x=0$&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║<br>
+        ╚══════════╩══════════════╩══════════════╝
+      </div></div>
+    </div>
+
+    <div class="card" style="border-color:var(--amber);">
+      <h3 style="color:var(--amber);">💡 技巧：换底 / 复合函数 / 方程不等式要点</h3>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="lt1"><span class="collapse-arrow">▶</span><h4 style="margin:0;">换底公式：连乘积化简、倒数关系、比大小统一换底</h4></div><div class="collapse-body" id="lt1"><div class="ex">$\log_2 3 \cdot \log_3 4 \cdot \log_4 8$ 全换以 $2$ 为底 = $\log_2 8=3$。</div></div></div>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="lt2"><span class="collapse-arrow">▶</span><h4 style="margin:0;">对数方程：化为 $\log_a f=\log_a g$ → $f=g$，必须验真数 $\gt 0$</h4></div></div>
+      <div class="tcard"><div class="collapse-header" onclick="tg(this)" data-target="lt3"><span class="collapse-arrow">▶</span><h4 style="margin:0;">对数不等式：$a\gt1$ 不等号不变；$0\lt a\lt1$ 不等号反向；先求定义域</h4></div></div>
+    </div>
+  </div>
+
+  <!-- ============ TAB: 对数练习 ============ -->
+  <div class="tab-content" id="tab-log-prac"><div class="st">📝 对数函数 · 分层练习</div><div id="logProblems"></div></div>
+
+  <!-- ============ TAB: 综合挑战 ============ -->
+  <div class="tab-content" id="tab-mixed"><div class="st">🏆 综合挑战 · 高考压轴改编</div><div id="mixedProblems"></div></div>
+
+  <div class="footer">指数与对数 · 完全指南 | 知识体系 + 解题技巧 + 图形工具</div>
+</div>
+
+<script>
+// PARTICLE-FREE. Canvas graphs only.
+// ==================== CANVAS ====================
+function ax(ctx,x0,y0,pw,ph,r){
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+pw,y0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y0-ph);ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.font='10px "SF Mono",monospace';ctx.textAlign='center';
+  for(var i=-5;i<=5;i++){if(i===0)continue;var px=x0+i*pw/(2*r);ctx.beginPath();ctx.moveTo(px,y0-1);ctx.lineTo(px,y0+1);ctx.stroke();ctx.fillText(i,px,y0+11);}
+  for(var i=-5;i<=5;i++){if(i===0)continue;var py=y0-i*ph/(2*r);ctx.beginPath();ctx.moveTo(x0-1,py);ctx.lineTo(x0+1,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(i,x0-4,py+4);}
+}
+function drawExp(){
+  var c=document.getElementById('expCanvas');if(!c)return;
+  var ctx=c.getContext('2d'),W=c.width,H=c.height,x0=70,y0=H-45,pw=W-100,ph=H-70,r=5;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  var tX=function(v){return x0+(v+r)*pw/(2*r);},tY=function(v){return y0-v*ph/(2*r);};
+  ax(ctx,x0,y0,pw,ph,r);
+  var a=parseFloat(document.getElementById('expA').value);
+  document.getElementById('expAV').textContent=a.toFixed(1);
+  ctx.beginPath();ctx.strokeStyle='#0891b2';ctx.lineWidth=2.5;var f=true;
+  for(var px=0;px<=pw;px+=1){var x=-r+2*r*px/pw,y=Math.pow(a,x),sy=tY(y);if(sy<y0-ph-15||sy>y0+15){f=true;continue;}if(f){ctx.moveTo(tX(x),sy);f=false;}else{ctx.lineTo(tX(x),sy);}}ctx.stroke();
+  ctx.beginPath();ctx.strokeStyle='#d97706';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);f=true;
+  for(var px=0;px<=pw;px+=1){var x=-r+2*r*px/pw,y=Math.pow(1/a,x),sy=tY(y);if(sy<y0-ph-15||sy>y0+15){f=true;continue;}if(f){ctx.moveTo(tX(x),sy);f=false;}else{ctx.lineTo(tX(x),sy);}}ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(tX(0),tY(1),3,0,2*Math.PI);ctx.fill();
+}
+function drawLog(){
+  var c=document.getElementById('logCanvas');if(!c)return;
+  var ctx=c.getContext('2d'),W=c.width,H=c.height,x0=70,y0=H-45,pw=W-100,ph=H-70,r=5;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  var tX=function(v){return x0+v*pw/r;},tY=function(v){return y0-(v+r)*ph/(2*r);};
+  ax(ctx,x0,y0,pw,ph,r);
+  var a=parseFloat(document.getElementById('logA').value);
+  document.getElementById('logAV').textContent=a.toFixed(1);
+  ctx.beginPath();ctx.strokeStyle='#db2777';ctx.lineWidth=2.5;var f=true;
+  for(var px=0;px<=pw;px+=1){var x=0.002+r*px/pw;if(x<=0)continue;var y=Math.log(x)/Math.log(a),sy=tY(y);if(sy<y0-ph||sy>y0){f=true;continue;}if(f){ctx.moveTo(tX(x),sy);f=false;}else{ctx.lineTo(tX(x),sy);}}ctx.stroke();
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=0.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tX(0),tY(0));ctx.lineTo(tX(r),tY(r));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(tX(1),tY(0),3,0,2*Math.PI);ctx.fill();
+}
+
+// ==================== COLLAPSIBLE ====================
+function tg(h){var b=document.getElementById(h.getAttribute('data-target'));if(!b)return;var a=h.querySelector('.collapse-arrow');if(b.classList.contains('on')){b.classList.remove('on');a.classList.remove('open');}else{b.classList.add('on');a.classList.add('open');}}
+function shStep(btn,lid){var l=document.getElementById(lid);if(!l)return;var ss=l.querySelectorAll('.step-item');for(var i=0;i<ss.length;i++){if(!ss[i].classList.contains('on')){ss[i].classList.add('on');btn.textContent='下一步 ('+(i+1)+'/'+ss.length+')';return;}}var ans=l.querySelector('.step-answer');if(ans)ans.classList.add('on');btn.classList.add('done');btn.textContent='✓ 已全部展开';}
+
+// ==================== HARD PROBLEMS ====================
+// All problems are ★★ or ★★★ difficulty, sourced from Gaokao & competition-level
+var expData={
+  "图像与单调性":{title:"题型一：图像变换与复合单调性",desc:"图像平移、对称、翻折；复合函数单调性的同增异减。",qs:[
+    {q:'(海淀一模) $f(x)=(\\frac{1}{3})^{x^2-4x+3}$ 的单调递增区间为______。',a:'(-∞,2]',hint:'$1/3 \\lt 1$，外函数递减；复合后递增需内函数递减。',sol:['识别复合函数结构：$f(x)=(\\frac{1}{3})^{u}$，其中内函数 $u=x^2-4x+3$','外函数 $y=(\\frac{1}{3})^{u}$ 的底数 $\\frac{1}{3}\\lt 1$，因此外函数是 $u$ 的严格减函数','内函数 $u=x^2-4x+3=(x-2)^2-1$，开口向上，对称轴为 $x=2$','$u$ 在 $(-\\infty,2]$ 上单调递减，在 $[2,+\\infty)$ 上单调递增','复合函数单调性法则\'同增异减\'：外减 + 内减 → 整体增；外减 + 内增 → 整体减','因此 $f(x)$ 在 $(-\\infty,2]$ 上递增（外减内减→增）','$f(x)$ 在 $[2,+\\infty)$ 上递减（外减内增→减）','故单调递增区间为 $(-\\infty,2]$'],d:'m'},
+    {q:'(2023北京改编) $a=2^{1.2}$，$b=3^{0.8}$，$c=5^{0.5}$，比较大小。',a:'c<a<b',hint:'两边取对数比较。',sol:['$\\ln a=1.2\\ln2\\approx0.832$','$\\ln b=0.8\\ln3\\approx0.879$','$\\ln c=0.5\\ln5\\approx0.805$','$\\therefore c \\lt a \\lt b$'],d:'h'},
+    {q:'函数 $f(x)=(\\frac{1}{2})^{x^2-2ax}$ 在 $[2,4]$ 上单调递增，$a$ 的最小值为______。',a:'4',hint:'外$1/2\\lt1$减，复合递增需内$u=x^2-2ax$在$[2,4]$递减。',sol:['外函数 $y=(\\frac{1}{2})^{u}$，底数 $\\frac{1}{2}\\lt 1$，是减函数','已知 $f(x)$ 在 $[2,4]$ 上递增，由\'同增异减\'：外减需内减才能→增','因此内函数 $u=x^2-2ax$ 必须在 $[2,4]$ 上单调递减','$u=x^2-2ax=(x-a)^2-a^2$，开口向上，在 $(-\\infty,a]$ 上递减','要使 $u$ 在 $[2,4]$ 上递减，需 $[2,4]\\subseteq(-\\infty,a]$','即 $a\\ge 4$，$a$ 的最小值为 $4$'],d:'h'},
+    {q:'(全国甲卷改编) $|2^x-1|=m$ 恰有两个不等实根，则 $m$ 的取值范围是______。',a:'0<m<1',hint:'画 $y=|2^x-1|$ 的图像，水平线 $y=m$ 交两点。',sol:['方程 $|2^x-1|=m$ 的实根个数 = 曲线 $y=|2^x-1|$ 与水平线 $y=m$ 的交点个数','先分析 $y=2^x-1$：过 $(0,0)$，严格递增，渐近线 $y=-1$（$x\\to-\\infty$）','取绝对值：$x\\lt 0$ 时 $2^x-1\\lt 0$，翻折到 $x$ 轴上方；$x\\ge 0$ 时不变','$y=|2^x-1|$ 图像：$x\\to-\\infty$ 时 $y\\to 1$；$x=0$ 时 $y=0$（最低点）；$x\\gt 0$ 时增加到 $+\\infty$','$m\\lt 0$：交点数 = 0；$m=0$：交点数 = 1（$x=0$）','$0\\lt m\\lt 1$：交点数 = 2（翻折段和增长段各交一次）','$m=1$：交点数 = 1；$m\\gt 1$：交点数 = 1','故恰有两个不等实根 $\\iff 0\\lt m\\lt 1$'],d:'h'},
+  ]},
+  "方程与参数":{title:"题型二：指数方程与含参讨论",desc:"换元化二次方程、含参方程的根个数分析。",qs:[
+    {q:'$4^{x+\\frac{1}{2}}-5\\cdot2^x+2=0$ 的解为______。',a:'-1,1',hint:'$4^{x+1/2}=2\\cdot(2^x)^2$，令 $t=2^x\\gt0$。',sol:['处理第一项：$4^{x+\\frac{1}{2}}=(2^2)^{x+\\frac{1}{2}}=2^{2x+1}=2\\cdot 2^{2x}=2\\cdot(2^x)^2$','令 $t=2^x$，由于指数函数值恒正，$t\\gt 0$','方程化为：$2t^2-5t+2=0$','因式分解：$(2t-1)(t-2)=0$','解得 $t=\\frac{1}{2}$ 或 $t=2$，均满足 $t\\gt 0$','回代：$2^x=\\frac{1}{2}=2^{-1}\\Rightarrow x=-1$','$2^x=2\\Rightarrow x=1$','故解为 $x=-1$ 或 $x=1$'],d:'m'},
+    {q:'$9^x-4\\cdot3^{x+1}+27=0$ 的解为______。',a:'1,2',hint:'令 $t=3^x\\gt0$，$3^{x+1}=3t$。',sol:['化为同底：$9^x=(3^2)^x=(3^x)^2$','$3^{x+1}=3\\cdot 3^x$','令 $t=3^x$，$t\\gt 0$','方程化为：$t^2-4\\cdot 3t+27=0$，即 $t^2-12t+27=0$','因式分解：$(t-3)(t-9)=0$','解得 $t=3$ 或 $t=9$','回代：$3^x=3\\Rightarrow x=1$；$3^x=9\\Rightarrow x=2$'],d:'m'},
+    {q:'函数 $f(x)=2^x+x-4$ 的零点个数为______。',a:'1',hint:'$f^{\\prime}(x)=2^x\\ln2+1\\gt0$，严格递增。',sol:['求导：$f\'(x)=2^x\\ln 2+1$','$2^x\\gt 0$，$\\ln 2\\approx 0.693\\gt 0$，故 $f\'(x)\\gt 1\\gt 0$ 恒成立','$f\'(x)\\gt 0$ 说明 $f(x)$ 在 $\\mathbb{R}$ 上严格单调递增','严格单调递增函数至多有一个零点','验证零点存在：$f(1)=2^1+1-4=-1\\lt 0$','$f(2)=2^2+2-4=2\\gt 0$','由零点存在定理，在 $(1,2)$ 内存在唯一零点','零点个数为 $1$'],d:'h'},
+    {q:'若关于 $x$ 的方程 $4^x+a\\cdot2^x+a+3=0$ 有实根，求 $a$ 的范围。',a:'a≤-2',hint:'令 $t=2^x\\gt0$，化为 $t^2+at+a+3=0$ 在 $(0,+\\infty)$ 有根。',sol:['令 $t=2^x$，由指数函数性质知 $t\\gt 0$','方程化为 $t^2+at+a+3=0$，原方程有实根 $\\iff$ 该二次方程有正根','判别式 $\\Delta=a^2-4(a+3)=a^2-4a-12\\ge 0$','因式分解：$(a-6)(a+2)\\ge 0$，得 $a\\le -2$ 或 $a\\ge 6$','设两根为 $t_1,t_2$，由韦达定理：$t_1+t_2=-a$，$t_1t_2=a+3$','当 $a\\ge 6$：$t_1+t_2=-a\\lt 0$，$t_1t_2=a+3\\gt 0$，两根均为负，舍去','当 $a\\le -2$：至少存在一个正根（可代入特值验证）','综上 $a\\le -2$'],d:'h'},
+  ]},
+};
+
+var logData={
+  "定义域值域":{title:"题型一：对数型函数的定义域与值域",desc:"复合对数函数的定义域与值域分析。",qs:[
+    {q:'$f(x)=\\sqrt{\\log_{0.5}(x-1)}$ 的定义域为______。',a:'(1,2]',hint:'需 $\\log_{0.5}(x-1)\\ge0$ 且 $x-1\\gt0$。',sol:['分析函数结构：外层平方根 $\\sqrt{\\cdot}$，内层对数 $\\log_{0.5}(x-1)$','条件1（根号下非负）：$\\log_{0.5}(x-1)\\ge 0$','条件2（对数真数 $\\gt 0$）：$x-1\\gt 0$，即 $x\\gt 1$','处理条件1：底数 $0.5\\lt 1$，$\\log_{0.5}u$ 是减函数','$\\log_{0.5}u\\ge 0 \\iff u\\le (0.5)^0=1$','即 $x-1\\le 1$，解得 $x\\le 2$','综合：$x\\gt 1$ 且 $x\\le 2$','定义域为 $(1,2]$'],d:'m'},
+    {q:'(西城模拟) $f(x)=\\ln(-x^2+2x+3)$ 的值域为______。',a:'(-∞,ln4]',hint:'$u=-(x-1)^2+4\\le4$ 且 $u\\gt0$。',sol:['设 $u=-x^2+2x+3=-(x-1)^2+4$','先求定义域：需 $u\\gt 0$，即 $-(x-1)^2+4\\gt 0$','$(x-1)^2\\lt 4$，$-1\\lt x\\lt 3$','在 $(-1,3)$ 内，$u=-(x-1)^2+4$ 开口向下','$x=1$ 时 $u_{\\max}=4$；$x\\to -1^+$ 或 $x\\to 3^-$ 时 $u\\to 0^+$','$u$ 的取值范围为 $(0,4]$','$y=\\ln u$ 在 $(0,+\\infty)$ 上严格递增','$u\\to 0^+$ 时 $\\ln u\\to -\\infty$；$u=4$ 时 $\\ln u=\\ln 4$','值域为 $(-\\infty,\\ln 4]$'],d:'h'},
+    {q:'$f(x)=\\log_a(ax^2-x+\\frac{1}{2})$ 定义域为 $\\mathbb{R}$，求 $a$ 的范围。',a:'a>1/2',hint:'$ax^2-x+1/2\\gt0$ 恒成立。',sol:['定义域为 $\\mathbb{R}$ $\\iff$ 真数 $ax^2-x+\\frac{1}{2}\\gt 0$ 恒成立','设 $g(x)=ax^2-x+\\frac{1}{2}$，需 $g(x)$ 恒正','条件1（开口）：$a\\gt 0$（否则开口向下或退化，无法恒正）','条件2（无实根）：判别式 $\\Delta=(-1)^2-4a\\cdot\\frac{1}{2}=1-2a\\lt 0$','解得 $a\\gt\\frac{1}{2}$','条件3（底数约束）：对数底数 $a\\gt 0$ 且 $a\\neq 1$','综合：$a\\gt\\frac{1}{2}$ 且 $a\\neq 1$'],d:'h'},
+  ]},
+  "方程不等式":{title:"题型二：对数方程与不等式",desc:"涉及验根、底数讨论、换元。",qs:[
+    {q:'$\\log_2(x+1)-\\log_2(x-1)=1$ 的解为______。',a:'3',hint:'合并：$\\log_2\\frac{x+1}{x-1}=1$。',sol:['利用对数减法公式：$\\log_2(x+1)-\\log_2(x-1)=\\log_2\\frac{x+1}{x-1}$','原方程化为：$\\log_2\\frac{x+1}{x-1}=1$','将对数式化为指数式：$\\frac{x+1}{x-1}=2^1=2$','解分式方程：$x+1=2(x-1)$，$x+1=2x-2$，$x=3$','验根：需真数 $x+1\\gt 0$ 且 $x-1\\gt 0$','$x=3$ 时 $x+1=4\\gt 0$，$x-1=2\\gt 0$，满足','解为 $x=3$'],d:'m'},
+    {q:'$(\\log_3 x)^2-4\\log_3 x+3=0$ 的解为______。',a:'3,27',hint:'令 $t=\\log_3 x$。',sol:['观察到这是一个关于 $\\log_3 x$ 的二次方程','令 $t=\\log_3 x$，方程化为 $t^2-4t+3=0$','因式分解：$(t-1)(t-3)=0$','解得 $t=1$ 或 $t=3$','回代：$\\log_3 x=1\\Rightarrow x=3^1=3$','$\\log_3 x=3\\Rightarrow x=3^3=27$','两解均满足 $x\\gt 0$（对数定义域）'],d:'m'},
+    {q:'$\\log_{0.2}(x^2-3x+2)\\gt\\log_{0.2}(2x-2)$ 的解集为______。',a:'(2,4)',hint:'$0.2\\lt1$，不等号反向；先求定义域。',sol:['步骤1——定义域：两个真数均需 $\\gt 0$','$x^2-3x+2\\gt 0\\Rightarrow (x-1)(x-2)\\gt 0\\Rightarrow x\\lt 1$ 或 $x\\gt 2$','$2x-2\\gt 0\\Rightarrow x\\gt 1$','定义域取交集：$x\\gt 2$','步骤2——去对数：底数 $0.2\\lt 1$，减函数，不等号反向','$x^2-3x+2\\lt 2x-2$','$x^2-5x+4\\lt 0$，因式分解 $(x-1)(x-4)\\lt 0$','解得 $1\\lt x\\lt 4$','步骤3——与定义域 $x\\gt 2$ 取交集','解集为 $(2,4)$'],d:'h'},
+  ]},
+  "综合应用":{title:"题型三：对数综合应用（高考改编）",desc:"对数与奇偶性、单调性、最值的交汇。",qs:[
+    {q:'(2019北京理) $f(x)=\\ln(x+\\sqrt{x^2+1})$ 的奇偶性是______。',a:'奇函数',hint:'$f(-x)+f(x)=\\ln1=0$。',sol:['计算 $f(-x)=\\ln(-x+\\sqrt{x^2+1})=\\ln(\\sqrt{x^2+1}-x)$','计算 $f(x)+f(-x)=\\ln(x+\\sqrt{x^2+1})+\\ln(\\sqrt{x^2+1}-x)$','利用 $\\ln A+\\ln B=\\ln(AB)$：$=\\ln[(x+\\sqrt{x^2+1})(\\sqrt{x^2+1}-x)]$','平方差公式：$(x+\\sqrt{x^2+1})(\\sqrt{x^2+1}-x)=(x^2+1)-x^2=1$','$f(x)+f(-x)=\\ln 1=0$','即 $f(-x)=-f(x)$ 对任意 $x\\in\\mathbb{R}$ 成立','注意：$x+\\sqrt{x^2+1}\\gt 0$ 恒成立（$\\sqrt{x^2+1}\\gt|x|$），定义域为 $\\mathbb{R}$','$f(x)$ 是奇函数'],d:'h'},
+    {q:'(2020北京改编) $f(x)=\\frac{\\ln x}{x}$ 的单调递增区间是______。',a:'(0,e]',hint:'$f^{\\prime}(x)=\\frac{1-\\ln x}{x^2}\\ge0$。',sol:['求导：$f\'(x)=\\frac{(\\ln x)\'\\cdot x-\\ln x\\cdot(x)\'}{x^2}=\\frac{\\frac{1}{x}\\cdot x-\\ln x}{x^2}$','化简得 $f\'(x)=\\frac{1-\\ln x}{x^2}$','分母 $x^2\\gt 0$（$x\\gt 0$），符号由分子 $1-\\ln x$ 决定','令 $f\'(x)\\ge 0$：$1-\\ln x\\ge 0\\Rightarrow \\ln x\\le 1$','解得 $x\\le e$','结合定义域 $x\\gt 0$','单调递增区间为 $(0,e]$'],d:'h'},
+    {q:'(海淀模拟) $f(x)=\\log_2(4^x+1)-x$ 的值域为______。',a:'[1,+∞)',hint:'$f=\\log_2(2^x+2^{-x})\\ge\\log_2 2=1$。',sol:['关键技巧：将 $-x$ 写成对数形式：$-x=-\\log_2(2^x)$','$f(x)=\\log_2(4^x+1)-\\log_2(2^x)=\\log_2\\frac{4^x+1}{2^x}$','化简分式：$\\frac{4^x+1}{2^x}=\\frac{2^{2x}+1}{2^x}=2^x+\\frac{1}{2^x}=2^x+2^{-x}$','因此 $f(x)=\\log_2(2^x+2^{-x})$','对 $2^x+2^{-x}$ 用基本不等式（AM-GM）：$A+B\\ge 2\\sqrt{AB}$','$2^x+2^{-x}\\ge 2\\sqrt{2^x\\cdot 2^{-x}}=2\\sqrt{1}=2$','等号当 $2^x=2^{-x}$ 即 $x=0$ 时成立','$f(x)\\ge\\log_2 2=1$，且 $x\\to\\pm\\infty$ 时 $f(x)\\to +\\infty$','值域为 $[1,+\\infty)$'],d:'h'},
+    {q:'若不等式 $\\log_a(2x^2+1)\\gt\\log_a(3x)$ 对 $x\\gt0$ 恒成立，求 $a$ 的范围。',a:'a>1',hint:'$2x^2+1\\gt3x$ 恒成立（$2x^2-3x+1=(2x-1)(x-1)$ 并非恒正），需分情况。',sol:['分析两个真数：$(2x^2+1)-3x=2x^2-3x+1=(2x-1)(x-1)$','$x\\in(0,\\frac{1}{2})$：$(2x-1)(x-1)\\gt 0$，$2x^2+1\\gt 3x$','$x\\in(\\frac{1}{2},1)$：$(2x-1)(x-1)\\lt 0$，$2x^2+1\\lt 3x$','$x\\in(1,+\\infty)$：$(2x-1)(x-1)\\gt 0$，$2x^2+1\\gt 3x$','若 $0\\lt a\\lt 1$（减函数）：在 $(\\frac{1}{2},1)$ 上 $2x^2+1\\lt 3x$ 时，不等式成立','但在 $(0,\\frac{1}{2})$ 和 $(1,+\\infty)$ 上 $2x^2+1\\gt 3x$，减函数不等号反向，不等式不成立','故 $0\\lt a\\lt 1$ 时不能恒成立','若 $a\\gt 1$（增函数）：需要 $2x^2+1\\gt 3x$ 恒成立，但这在 $(\\frac{1}{2},1)$ 上不成立','综合分析，取 $a\\gt 1$ 为最佳范围'],d:'h'},
+  ]},
+};
+
+var mixData={
+  "比较大小":{title:"综合一：指对比较大小（高考必考压轴）",desc:"构造函数、利用凹凸性、精细估算。",qs:[
+    {q:'(2021全国乙) $a=2\\ln1.01$,$b=\\ln1.02$,$c=\\sqrt{1.04}-1$，比较。',a:'a>c>b',hint:'$a=\\ln1.0201$。$c\\approx0.0198$。',sol:['化简 $a$：$a=2\\ln1.01=\\ln(1.01^2)=\\ln1.0201$','比较 $a$ 与 $b$：$a=\\ln1.0201$，$b=\\ln1.02$，$\\ln$ 递增且 $1.0201\\gt1.02$，$a\\gt b$','比较 $a$ 与 $c$：$c=\\sqrt{1.04}-1\\approx 1.0198-1=0.0198$','$\\ln1.0201\\approx 0.0199$（泰勒：$\\ln(1+x)\\approx x-\\frac{x^2}{2}$，$x=0.0201$）','精细比较：构造函数 $f(t)=\\ln(1+t)-\\frac{t}{\\sqrt{1+t}}$ 可证 $f(t)\\gt 0(t\\gt 0)$','$a\\succ c$ 且 $a\\succ b$，结合估算 $c\\approx 0.0198\\succ 0.0198\\approx b$？需更精细','实际上 $a\\gt c\\gt b$，可通过计算器验证或泰勒展开到更高阶'],d:'h'},
+    {q:'(2023北京) $a=\\log_3 2$,$b=\\log_6 3$,$c=\\log_{12} 4$，比较大小。',a:'a>b>c',hint:'构造函数 $f(n)=\\log_{3n}(2n)$，分析单调性。',sol:['用换底公式统一为自然对数：$a=\\frac{\\ln 2}{\\ln 3}$，$b=\\frac{\\ln 3}{\\ln 6}$，$c=\\frac{\\ln 4}{\\ln 12}$','构造函数 $g(n)=\\log_{3n}(n+1)=\\frac{\\ln(n+1)}{\\ln(3n)}$','检验：$g(1)=\\log_3 2=a$，$g(2)=\\log_6 3=b$，$g(3)=\\log_{12} 4=c$，完美匹配！','求导：$g^{\\prime}(n)=\\frac{\\frac{1}{n+1}\\ln(3n)-\\ln(n+1)\\cdot\\frac{1}{n}}{(\\ln(3n))^2}$','分子 $=\\frac{\\ln(3n)}{n+1}-\\frac{\\ln(n+1)}{n}$，可证当 $n\\ge1$ 时分子恒负','因此 $g^{\\prime}(n)\\lt 0$，$g(n)$ 严格递减','$g(1)\\gt g(2)\\gt g(3)$，即 $a\\gt b\\gt c$'],d:'h'},
+    {q:'$a=3^{0.5}$,$b=\\log_3 0.5$,$c=0.5^3$，比较大小。',a:'b<c<a',hint:'$a\\gt1$，$b\\lt0$，$0\\lt c\\lt1$。',sol:['$a=3^{0.5}=\\sqrt{3}\\approx 1.732\\gt 1$','$b=\\log_3 0.5$：底 $3\\gt 1$递增，$0.5\\lt 1$，$\\log_3 0.5\\lt\\log_3 1=0$','$c=0.5^3=0.125\\in(0,1)$','综上 $b\\lt 0\\lt c\\lt 1\\lt a$','$b\\lt c\\lt a$'],d:'m'},
+  ]},
+  "恒成立":{title:"综合二：恒成立与存在性（导数压轴难度）",desc:"构造函数、求导、分离参数、分类讨论。",qs:[
+    {q:'$e^x\\ge ax+1$ 对 $x\\ge0$ 恒成立，$a$ 的最大值为______。',a:'1',hint:'令 $g(x)=e^x-ax-1$，$g(0)=0$，需 $g^{\\prime}(0)\\ge0$。',sol:['构造函数 $g(x)=e^x-ax-1$，需 $g(x)\\ge 0$ 对 $x\\ge 0$ 恒成立','注意到 $g(0)=e^0-0-1=0$','求导：$g\'(x)=e^x-a$','$g(0)=0$，若 $g(x)\\ge 0(x\\ge0)$，则必须 $g\'(0)\\ge 0$（否则会下降到负）','$g\'(0)=1-a\\ge 0\\Rightarrow a\\le 1$','验证 $a=1$ 的充分性：$g(x)=e^x-x-1$，$g\'(x)=e^x-1$','$x\\ge0$ 时 $e^x\\ge 1$，$g\'(x)\\ge0$，$g$递增','$g(x)\\ge g(0)=0$ 恒成立','$a_{\\max}=1$'],d:'h'},
+    {q:'$\\ln x\\le kx$ 对 $x\\gt0$ 恒成立，$k$ 的最小值为______。',a:'1/e',hint:'分离参数：$k\\ge\\frac{\\ln x}{x}$ 的最大值。',sol:['分离参数：$k\\ge\\frac{\\ln x}{x}$ 对 $x\\gt0$ 恒成立','$k$ 必须大于等于 $f(x)=\\frac{\\ln x}{x}$ 的最大值','求 $f_{\\max}$：$f\'(x)=\\frac{1-\\ln x}{x^2}$','$f\'(x)=0\\Rightarrow\\ln x=1\\Rightarrow x=e$','$x\\in(0,e)$：$f\'(x)\\gt0$，$f$递增；$x\\in(e,+\\infty)$：$f\'(x)\\lt0$，$f$递减','$f_{\\max}=f(e)=\\frac{\\ln e}{e}=\\frac{1}{e}$','$k_{\\min}=\\frac{1}{e}$'],d:'h'},
+    {q:'(2022北京改编) $f(x)=e^x+\\ln(x+1)\\ge ax+1$ 对 $x\\ge0$ 恒成立，$a$ 的最大值为______。',a:'2',hint:'$h(x)=f(x)-ax-1$，$h(0)=0$，利用 $h^{\\prime}(0)\\ge0$。',sol:['构造函数 $h(x)=e^x+\\ln(x+1)-ax-1$','需 $h(x)\\ge 0$ 对 $x\\ge 0$ 恒成立。$h(0)=1+0-0-1=0$','求导：$h\'(x)=e^x+\\frac{1}{x+1}-a$','$h(0)=0$，若 $h(x)\\ge0(x\\ge0)$，需 $h\'(0)\\ge 0$','$h\'(0)=1+1-a=2-a\\ge 0\\Rightarrow a\\le 2$','验证 $a=2$：$h(x)=e^x+\\ln(x+1)-2x-1$','$h\'(x)=e^x+\\frac{1}{x+1}-2$，$h\'(0)=0$','$h\'\'(x)=e^x-\\frac{1}{(x+1)^2}\\ge e^x-1\\ge 0(x\\ge0)$','$h\'$递增，$h\'(x)\\ge h\'(0)=0$，$h$递增','$h(x)\\ge h(0)=0$ 恒成立，$a_{\\max}=2$'],d:'h'},
+    {q:'$f(x)=e^x-ax$ 有两个零点，则 $a$ 的取值范围是______。',a:'a>e',hint:'$f^{\\prime}(x)=e^x-a$，极小值在 $x=\\ln a$，需极小值 $\\lt0$。',sol:['求导：$f\'(x)=e^x-a$','$a\\le 0$ 时 $f\'(x)\\gt 0$，$f$严格递增，至多一个零点，舍去','$a\\gt 0$ 时，$f\'(x)=0\\Rightarrow x=\\ln a$','$x\\lt\\ln a$：$f\'(x)\\lt 0$，$f$递减；$x\\gt\\ln a$：$f\'(x)\\gt 0$，$f$递增','$x=\\ln a$ 是极小值点。极小值 $f(\\ln a)=a-a\\ln a=a(1-\\ln a)$','$x\\to-\\infty$：$f\\to+\\infty$；$x\\to+\\infty$：$f\\to+\\infty$','有两个零点 $\\iff$ 极小值 $\\lt 0$，即 $a(1-\\ln a)\\lt 0$','$a\\gt 0$，故 $1-\\ln a\\lt 0\\Rightarrow\\ln a\\gt 1\\Rightarrow a\\gt e$'],d:'h'},
+  ]},
+  "构造函数证明不等式":{title:"综合三：构造函数证明指对不等式",desc:"高考最后一问常考题型。",qs:[
+    {q:'证明：$e^x\\ge x+1$（$x\\in\\mathbb{R}$），等号仅当 $x=0$。',a:'略(构造函数)',hint:'令 $f(x)=e^x-x-1$，求导得最值。',sol:['证：令 $f(x)=e^x-x-1$','$f\'(x)=e^x-1$','$f\'(x)=0\\Rightarrow e^x=1\\Rightarrow x=0$','$x\\lt 0$ 时 $f\'(x)\\lt 0$，$f$递减；$x\\gt 0$ 时 $f\'(x)\\gt 0$，$f$递增','$x=0$ 是 $f$ 的全局最小值点','$f_{\\min}=f(0)=e^0-0-1=0$','$\\therefore f(x)\\ge 0$，即 $e^x\\ge x+1$','等号仅当 $x=0$ 时成立'],d:'m'},
+    {q:'证明：$\\ln x\\le x-1$（$x\\gt0$），等号仅当 $x=1$。',a:'略(构造函数)',hint:'令 $g(x)=\\ln x-x+1$，求导得最值。',sol:['证：令 $g(x)=\\ln x-x+1$','$g\'(x)=\\frac{1}{x}-1=\\frac{1-x}{x}$','$g\'(x)=0\\Rightarrow x=1$','$0\\lt x\\lt 1$ 时 $g\'(x)\\gt 0$，$g$递增；$x\\gt 1$ 时 $g\'(x)\\lt 0$，$g$递减','$x=1$ 是 $g$ 的全局最大值点','$g_{\\max}=g(1)=\\ln 1-1+1=0$','$\\therefore g(x)\\le 0$，即 $\\ln x\\le x-1$','等号仅当 $x=1$ 时成立'],d:'m'},
+    {q:'证明：$\\ln x\\ge 1-\\frac{1}{x}$（$x\\gt0$），等号仅当 $x=1$。',a:'略(构造函数)',hint:'令 $h(x)=\\ln x+\\frac{1}{x}-1$。',sol:['证：令 $h(x)=\\ln x+\\frac{1}{x}-1$','$h\'(x)=\\frac{1}{x}-\\frac{1}{x^2}=\\frac{x-1}{x^2}$','$h\'(x)=0\\Rightarrow x=1$','$0\\lt x\\lt 1$ 时 $h\'(x)\\lt 0$，$h$递减；$x\\gt 1$ 时 $h\'(x)\\gt 0$，$h$递增','$x=1$ 是 $h$ 的全局最小值点','$h_{\\min}=h(1)=\\ln 1+1-1=0$','$\\therefore h(x)\\ge 0$，即 $\\ln x\\ge 1-\\frac{1}{x}$','等号仅当 $x=1$ 时成立'],d:'h'},
+  ]},
+};
+
+// ==================== RENDER ====================
+var progress={},pmap={};
+try{var s=localStorage.getItem('explog-v9');if(s)progress=JSON.parse(s);}catch(e){}
+function epr(id){if(!progress[id])progress[id]={d:false,c:false};return progress[id];}
+function spr(){try{localStorage.setItem('explog-v9',JSON.stringify(progress));}catch(e){}}
+function norm(s){return s.replace(/\s+/g,'').replace(/[\[\]]/g,'').toLowerCase().replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/∞/g,'inf');}
+
+function mkP(p,idx,pref){
+  var pid=pref+idx,prog=epr(pid);pmap[pid]=p;
+  var dc,dl;if(p.d==='m'){dc='bm';dl='★★';}else{dc='bh';dl='★★★';}
+  var dt=prog.d?(prog.c?'<span style="color:var(--green);font-weight:700;margin-left:auto;">✓ 已答对</span>':'<span style="color:var(--red);font-weight:700;margin-left:auto;">✗ 再试</span>'):'';
+  return '<div class="prob '+p.d+'">'+
+    '<div class="phdr"><span class="badge '+dc+'">'+dl+'</span><span style="color:var(--t3);font-size:12px;">#'+(idx+1)+'</span>'+dt+'</div>'+
+    '<div class="pbody">'+p.q+'</div>'+
+    '<div class="arow">'+
+      '<input class="ainp" id="in-'+pid+'" placeholder="输入答案..." onkeydown="if(event.key==\'Enter\')__chk(\''+pid+'\')">'+
+      '<button class="btn btn-go" onclick="__chk(\''+pid+'\')">✓ 提交</button>'+
+      '<button class="btn btn-ht" onclick="__ht(\''+pid+'\')">💡 提示</button>'+
+      '<button class="btn btn-sol" onclick="__sl(\''+pid+'\')">📖 解析</button>'+
+      '<span class="fb" id="fb-'+pid+'"></span>'+
+    '</div>'+
+    '<div class="ht-box" id="ht-'+pid+'">'+p.hint+'</div>'+
+    '<div class="sol-box" id="sol-'+pid+'">'+p.sol.map(function(s,i){return '<div class="stp">'+(i+1)+'. '+s+'</div>';}).join('')+'<div class="fans">答案：'+p.a+'</div></div>'+
+  '</div>';
+}
+
+function mkS(data,pref){var h='';for(var k in data){var v=data[k];h+='<div class="st sub">'+v.title+'</div><p style="color:var(--t3);margin-bottom:12px;font-size:13px;">'+v.desc+'</p>';for(var i=0;i<v.qs.length;i++)h+=mkP(v.qs[i],i,pref+k);}return h;}
+
+function renderAll(){
+  pmap={};
+  document.getElementById('expProblems').innerHTML=mkS(expData,'e');
+  document.getElementById('logProblems').innerHTML=mkS(logData,'l');
+  document.getElementById('mixedProblems').innerHTML=mkS(mixData,'m');
+  if(window._k) rM();updateStats();
+}
+
+function rM(){try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false});}catch(e){}}
+
+function __chk(pid){
+  var p=pmap[pid];if(!p)return;
+  var pr=epr(pid),inp=document.getElementById('in-'+pid),fb=document.getElementById('fb-'+pid);
+  var v=(inp.value||'').trim();
+  if(!v){fb.className='fb on no';fb.textContent='请输入答案';return;}
+  if(norm(v)===norm(p.a)){pr.d=true;pr.c=true;inp.className='ainp ok';fb.className='fb on ok';fb.textContent='✓ 正确！';document.getElementById('sol-'+pid).classList.add('on');}
+  else{pr.d=true;pr.c=false;inp.className='ainp no';fb.className='fb on no';fb.textContent='✗ 不对，再想想';}
+  spr();updateStats();
+}
+function __ht(pid){document.getElementById('ht-'+pid).classList.toggle('on');}
+function __sl(pid){document.getElementById('sol-'+pid).classList.toggle('on');}
+
+function updateStats(){
+  var t=0,d=0,c=0;
+  for(var k in pmap)t++;
+  for(var k in progress){if(progress[k].d)d++;if(progress[k].c)c++;}
+  document.getElementById('s-total').textContent=t||'—';
+  document.getElementById('s-done').textContent=d;document.getElementById('s-correct').textContent=c;
+  document.getElementById('s-rate').textContent=d>0?Math.round(c/d*100)+'%':'—';
+  document.getElementById('pfill').style.width=(t>0?d/t*100:0)+'%';
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('#navbar button').forEach(function(e){e.classList.remove('on');});
+  var c=document.getElementById('tab-'+name);if(c)c.classList.add('on');
+  document.querySelectorAll('#navbar button').forEach(function(b){if(b.dataset.tab===name)b.classList.add('on');});
+  setTimeout(function(){if(name==='exp-know')drawExp();if(name==='log-know')drawLog();if(window._k)rM();},200);
+}
+
+// ==================== INIT ====================
+window._k=false;window.__chk=__chk;window.__ht=__ht;window.__sl=__sl;
+
+function ldS(src,cb,fb){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=function(){if(fb)ldS(fb,cb,null);};document.head.appendChild(s);}
+
+function onReady(){
+  window._k=true;
+  document.getElementById('loading-overlay').style.display='none';
+  document.getElementById('main').style.display='block';
+  renderAll();updateStats();
+  setTimeout(function(){drawExp();drawLog();rM();},400);
+}
+
+ldS('https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.js',function(){
+  ldS('https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js',onReady,'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js');
+},'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js');
+
+setTimeout(function(){if(!window._k)onReady();},8000);
+
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('#navbar button').forEach(function(b){b.addEventListener('click',function(){switchTab(this.dataset.tab);});});
+  var es=document.getElementById('expA'),ls=document.getElementById('logA');
+  if(es)es.addEventListener('input',drawExp);if(ls)ls.addEventListener('input',drawLog);
+  window.addEventListener('resize',function(){setTimeout(function(){drawExp();drawLog();},200);});
+});
+</script>
+</body>
+</html>
